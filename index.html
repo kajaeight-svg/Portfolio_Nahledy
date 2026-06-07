@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KytaXon | Minecraft náhledy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070a13;
+      --bg-soft: #101728;
+      --panel: rgba(15, 22, 38, 0.8);
+      --cyan: #40d6ff;
+      --lime: #9cff42;
+      --pink: #ff4dc4;
+      --text: #eff6ff;
+      --muted: #a9bbd7;
+      --stroke: rgba(255, 255, 255, 0.14);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(64, 214, 255, 0.22), transparent 30%),
+        radial-gradient(circle at 90% 12%, rgba(156, 255, 66, 0.17), transparent 24%),
+        radial-gradient(circle at 50% 100%, rgba(255, 77, 196, 0.16), transparent 30%),
+        linear-gradient(160deg, #060913 0%, #0c1322 45%, #09101f 100%);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.2) 0.8px, transparent 0.8px);
+      background-size: 3px 3px;
+      mix-blend-mode: soft-light;
+      z-index: -1;
+    }
+
+    .wrap {
+      width: min(1150px, 92vw);
+      margin: 0 auto;
+      padding: 28px 0 70px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(28px, 5vw, 62px);
+      border: 1px solid var(--stroke);
+      border-radius: 28px;
+      background: linear-gradient(130deg, rgba(9, 15, 30, 0.95), rgba(11, 20, 34, 0.85));
+      box-shadow: var(--shadow);
+      animation: reveal 0.9s ease forwards;
+      transform: translateY(18px);
+      opacity: 0;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(30px);
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 260px;
+      height: 260px;
+      right: -60px;
+      top: -60px;
+      background: rgba(64, 214, 255, 0.3);
+    }
+
+    .hero::after {
+      width: 200px;
+      height: 200px;
+      left: -40px;
+      bottom: -70px;
+      background: rgba(255, 77, 196, 0.24);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(156, 255, 66, 0.45);
+      background: rgba(156, 255, 66, 0.12);
+      color: #d4ffad;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: "Bungee", system-ui;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      margin-bottom: 14px;
+      text-wrap: balance;
+    }
+
+    .headline {
+      color: var(--cyan);
+      text-shadow: 0 0 24px rgba(64, 214, 255, 0.35);
+    }
+
+    .hero p {
+      max-width: 760px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      margin-bottom: 26px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      color: var(--text);
+      font-weight: 700;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-main {
+      background: linear-gradient(90deg, var(--pink), #ff8a49);
+      border-color: rgba(255, 138, 73, 0.7);
+      color: #fff;
+    }
+
+    .btn-alt {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .section-title {
+      margin: 38px 0 16px;
+      font-family: "Bungee", system-ui;
+      font-size: clamp(1.5rem, 3vw, 2.4rem);
+      letter-spacing: 0.02em;
+    }
+
+    .section-subtitle {
+      margin: 10px 0 14px;
+      color: #d6e4fb;
+      font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+      font-weight: 700;
+    }
+
+    .section-subtitle span {
+      color: var(--lime);
+    }
+
+    .pricing {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .price-card {
+      grid-column: span 12;
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      padding: 18px;
+      background: linear-gradient(150deg, rgba(10, 18, 31, 0.9), rgba(15, 24, 41, 0.85));
+      box-shadow: var(--shadow);
+    }
+
+    .price-card h3 {
+      font-family: "Bungee", system-ui;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      margin-bottom: 8px;
+    }
+
+    .price-card p {
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .price {
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 77, 196, 0.35), rgba(255, 138, 73, 0.35));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .contact {
+      margin-top: 16px;
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .contact p {
+      color: var(--muted);
+      margin: 4px 0;
+    }
+
+    .contact strong {
+      color: #fff;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .category-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .category {
+      min-width: 0;
+    }
+
+    .card {
+      position: relative;
+      grid-column: span 12;
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(18px);
+      animation: reveal 0.7s ease forwards;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.08s; }
+    .card:nth-child(3) { animation-delay: 0.16s; }
+    .card:nth-child(4) { animation-delay: 0.24s; }
+    .card:nth-child(5) { animation-delay: 0.32s; }
+    .card:nth-child(6) { animation-delay: 0.4s; }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease, filter 0.45s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+      pointer-events: none;
+    }
+
+    .card:hover img {
+      transform: scale(1.05);
+      filter: saturate(1.13) contrast(1.05);
+    }
+
+    .card::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(3px);
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      text-align: center;
+    }
+
+    @keyframes reveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        width: min(96vw, 96vw);
+        padding-top: 14px;
+      }
+
+      .hero {
+        padding: 22px;
+        border-radius: 20px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .section-title {
+        margin-top: 30px;
+      }
+
+      .category-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="badge">Minecraft Thumbnail Designer</span>
+      <h1>Dělám <span class="headline">náhledy</span> pro Minecraft YouTubery</h1>
+      <p>
+        Tvořím custom Minecraft thumbnaily na videa a série. Níže jsou moje ukázky prací
+        rozdělené podle stylu i ceníku.
+      </p>
+
+      <div class="actions">
+        <a class="btn btn-main" href="https://www.youtube.com/@KytaXon/videos" target="_blank" rel="noopener noreferrer">Můj YouTube</a>
+        <a class="btn btn-alt" href="#portfolio">Moje práce</a>
+      </div>
+    </section>
+
+    <h2 class="section-title">Ceník</h2>
+    <section class="pricing" aria-label="Ceník stylů náhledů">
+      <article class="price-card">
+        <h3>Fight styl</h3>
+        <p>Akční PvP náhledy s důrazem na souboj, efekty a dynamiku.</p>
+        <span class="price">5 EUR / kus</span>
+      </article>
+      <article class="price-card">
+        <h3>Styl příběh</h3>
+        <p>Příběhové náhledy se scénou, atmosférou a jasným dějem.</p>
+        <span class="price">4 EUR / kus</span>
+      </article>
+    </section>
+
+    <section class="contact" aria-label="Kontaktní informace">
+      <p><strong>Kontakt na Discord:</strong> KytaXon</p>
+      <p><strong>E-mail:</strong> Kytaxon.mng@gmail.com</p>
+    </section>
+
+    <h2 id="portfolio" class="section-title">Moje práce</h2>
+
+    <section class="category-columns" aria-label="Kategorie náhledů">
+      <div class="category">
+        <h3 class="section-subtitle">Fight styl <span>• 5 EUR / kus</span></h3>
+        <section class="gallery" aria-label="Fight styl náhledy">
+          <article class="card" data-label="Altar">
+            <img src="Altar.jpg" alt="Minecraft thumbnail s bojovou scénou a svítícím mečem" loading="lazy" />
+          </article>
+
+          <article class="card" data-label="Konec">
+            <img src="Konec.png" alt="Minecraft postava na vrcholu hory" loading="lazy" />
+          </article>
+
+          <article class="card" data-label="Obránci náhled">
+            <img src="obranci nahled.jpg" alt="Minecraft týmový souboj s obránci" loading="lazy" />
+          </article>
+        </section>
+      </div>
+
+      <div class="category">
+        <h3 class="section-subtitle">Styl příběh <span>• 4 EUR / kus</span></h3>
+        <section class="gallery" aria-label="Příběhové náhledy">
+          <article class="card" data-label="Hitman">
+            <img src="maxresdefault (3).jpg" alt="Minecraft hitman náhled" loading="lazy" />
+          </article>
+
+          <article class="card" data-label="Vězení">
+            <img src="mc vezeni.jpg" alt="Minecraft postava za mřížemi" loading="lazy" />
+          </article>
+
+          <article class="card" data-label="V utajení">
+            <img src="V UTAJENI.jpg" alt="Minecraft thumbnail s textem V UTAJENI" loading="lazy" />
+          </article>
+        </section>
+      </div>
+    </section>
+
+    <p class="footer-note">Portfolio by KytaXon • Minecraft thumbnail design • © 2026 KytaXon. Všechna práva vyhrazena.</p>
+  </main>
+
+  <script>
+    // Basic front-end protection against easy image download.
+    document.addEventListener("contextmenu", function (event) {
+      if (event.target.closest(".card, img")) {
+        event.preventDefault();
+      }
+    });
+
+    document.addEventListener("dragstart", function (event) {
+      if (event.target.tagName === "IMG") {
+        event.preventDefault();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      var key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && (key === "s" || key === "u")) {
+        event.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
